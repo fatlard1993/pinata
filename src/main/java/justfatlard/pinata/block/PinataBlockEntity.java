@@ -30,8 +30,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class PinataBlockEntity extends BlockEntity {
+    private static final Logger LOGGER = LoggerFactory.getLogger(Pinata.MOD_ID);
     /** Command tag marking the decorative sheep this block entity anchors. */
     public static final String ANCHOR_SHEEP_TAG = "pinata_anchor";
 
@@ -128,7 +131,7 @@ public class PinataBlockEntity extends BlockEntity {
         sheep.addTag(ANCHOR_SHEEP_TAG);
 
         if (!world.addFreshEntity(sheep)) {
-            System.err.println("[" + Pinata.MOD_ID + "] Failed to spawn anchor sheep at " + pos);
+            LOGGER.warn("Failed to spawn anchor sheep at " + pos);
             return null;
         }
 

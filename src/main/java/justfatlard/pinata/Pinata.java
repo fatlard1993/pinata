@@ -30,9 +30,12 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class Pinata implements ModInitializer {
     public static final String MOD_ID = "pinata";
+    private static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
     public static final Identifier PINATA_BLOCK_ID = Identifier.fromNamespaceAndPath(MOD_ID, "pinata");
 
@@ -111,7 +114,7 @@ public class Pinata implements ModInitializer {
             PinataCommand.register(dispatcher);
         });
 
-        System.out.println("[" + MOD_ID + "] Loaded successfully");
+        LOGGER.info("Loaded successfully");
     }
 
     /**

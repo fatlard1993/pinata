@@ -13,6 +13,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Keeps anchored pinata sheep honest.
@@ -32,6 +34,7 @@ import java.util.UUID;
  * orphans before this check existed.
  */
 public final class AnchorSheepTracker {
+    private static final Logger LOGGER = LoggerFactory.getLogger(Pinata.MOD_ID);
     private static final int SWEEP_INTERVAL_TICKS = 20;
 
     // Only anchor sheep land here, so the swept set stays tiny. Keyed by UUID
@@ -114,7 +117,7 @@ public final class AnchorSheepTracker {
     public static boolean discardIfOrphaned(ServerLevel level, Sheep sheep) {
         if (isClaimed(level, sheep)) return false;
 
-        System.out.println("[" + Pinata.MOD_ID + "] Discarded orphaned anchor sheep at "
+        LOGGER.info("Discarded orphaned anchor sheep at "
             + BlockPos.containing(sheep.position()));
         sheep.discard();
         TRACKED.remove(sheep.getUUID());
