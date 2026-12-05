@@ -3,7 +3,7 @@
 	"id": "pinata",
 	"version": "${version}",
 	"name": "Pinata",
-	"description": "Adds a configurable Pinata block that looks like a rainbow jeb_ sheep. Hit it to get loot!",
+	"description": "A pinata shaped like a rainbow jeb_ sheep: hit it until it bursts open with loot",
 	"authors": [
 		"justfatlard"
 	],
