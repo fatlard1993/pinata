@@ -21,12 +21,8 @@ It goes up outside, and every child in the village walks over and stands around 
 - **`/pinata spawn [pos] <config>`**: places a fully configured pinata at the given position (or against the block you're looking at, within 5 blocks), e.g. `hits=5 spread=2.0 indestructible cooldown=60 randomize contents=minecraft:diamond 5, minecraft:gold_ingot 3 | minecraft:emerald 10`
 - **`/pinata info <pos>`**: inspects an existing pinata's configuration and remaining state
 - Both commands are op-only
-- Hit/break feedback via particles and sounds, including distinct cooldown feedback for indestructible pinatas
+- Hit/break feedback via particles and sounds, including distinct cooldown feedback for indestructible pinatas; while one recovers its sheep stands sheared, and the wool grows back when it is ready
 - With [block-tip](https://github.com/fatlard1993/block-tip), the card names the pinata rather than the sheep inside it, and says whether an indestructible one is ready to smash or recovering
-
-## How the visual works
-
-The pinata block anchors a real, decorative sheep entity (NoAI, silent, persistent, custom-named `jeb_` with the name hidden). Every client, including completely vanilla ones, renders the rainbow wool cycle natively via the built-in jeb_ easter egg; no custom rendering code exists anywhere. Hits on the sheep are cancelled and routed to the pinata's hit logic, with the vanilla hurt flash as feedback. While an indestructible pinata is on cooldown, the sheep is shown sheared; the wool "regrows" when the cooldown ends.
 
 ## Pandorical
 
