@@ -4,6 +4,9 @@
 		"There is no recipe: an operator hangs one up, or a village that thinks well of you throws the party itself."
 	],
 	"versions": {
+		"1.0.10": [
+			"The demo's guide is Fiesta as a llama, where npcd is installed."
+		],
 		"1.0.9": [
 			"Builds against Fabric API 0.168.0 and Loader 0.20.1, the suite's pin."
 		],
