@@ -4,6 +4,9 @@
 		"There is no recipe: an operator hangs one up, or a village that thinks well of you throws the party itself."
 	],
 	"versions": {
+		"1.0.11": [
+			"The pinata is in the Functional Blocks tab after the decorated pot, where before it was in no creative tab at all."
+		],
 		"1.0.10": [
 			"The demo's guide is Fiesta as a llama, where npcd is installed."
 		],
