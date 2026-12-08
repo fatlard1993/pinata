@@ -30,12 +30,12 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 public class Pinata implements ModInitializer {
     public static final String MOD_ID = "pinata";
     private static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
@@ -48,7 +48,7 @@ public class Pinata implements ModInitializer {
     public static final Block PINATA_BLOCK = new PinataBlock(
         BlockBehaviour.Properties.of()
             .strength(2.0f, 6.0f)
-            .sound(SoundType.WOOL)
+            .sound(BlockSoundSets.WOOL)
             .noOcclusion()
             // Solid, said outright. The game works it out from the collision box otherwise -
             // an average of the three sides against 0.72917 - and a pinata comes to 0.70833,

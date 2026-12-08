@@ -100,7 +100,7 @@ public class PinataBlock extends BaseEntityBlock {
     }
 
     public static void playCooldownSound(Level world, BlockPos pos) {
-        world.playSound(null, pos, SoundEvents.WOOL_HIT, SoundSource.BLOCKS, 0.5f, 0.8f);
+        world.playSound(null, pos, SoundEvents.WOOL.hitSound().orElseThrow().value(), SoundSource.BLOCKS, 0.5f, 0.8f);
     }
 
     public static void playBreakSound(Level world, BlockPos pos) {

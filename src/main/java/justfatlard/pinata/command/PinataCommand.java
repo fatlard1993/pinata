@@ -3,7 +3,7 @@ package justfatlard.pinata.command;
 import justfatlard.pinata.Pinata;
 import justfatlard.pinata.block.PinataBlockEntity;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -21,6 +21,7 @@ import net.minecraft.world.phys.HitResult;
 import java.util.ArrayList;
 import java.util.List;
 
+import net.minecraft.commands.CommandPermissionLevels;
 /**
  * /pinata spawn <config>
  *   Places a fully configured pinata where the player is looking.
@@ -38,17 +39,17 @@ public class PinataCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("pinata")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 
                 .then(Commands.literal("spawn")
                     // /pinata spawn <pos> <config>
                     .then(Commands.argument("pos", BlockPosArgument.blockPos())
-                        .then(Commands.argument("config", StringArgumentType.greedyString())
+                        .then(Commands.argument("config", StringArgument.greedyString())
                             .executes(ctx -> executeSpawn(ctx, BlockPosArgument.getBlockPos(ctx, "pos")))
                         )
                     )
                     // /pinata spawn <config> (at crosshair)
-                    .then(Commands.argument("config", StringArgumentType.greedyString())
+                    .then(Commands.argument("config", StringArgument.greedyString())
                         .executes(ctx -> {
                             BlockPos pos = getTargetPos(ctx);
                             if (pos == null) return 0;
@@ -85,7 +86,7 @@ public class PinataCommand {
     private static int executeSpawn(CommandContext<CommandSourceStack> context, BlockPos pos) {
         try {
             ServerLevel world = context.getSource().getLevel();
-            String config = StringArgumentType.getString(context, "config");
+            String config = StringArgument.getString(context, "config");
 
             int hits = 5;
             double spread = 0.5;
