@@ -4,6 +4,8 @@ import justfatlard.pinata.Pinata;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
@@ -19,6 +21,12 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class PinataBlock extends BaseEntityBlock {
+    /**
+     * Papier-mache tearing open and the sweets spilling out, composed on a Pandorical client
+     * (assets/pinata/composed/burst.json): an explosion would tell anyone near that something blew up.
+     */
+    private static final SoundEvent BURST = SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(Pinata.MOD_ID, "burst"));
+
     protected static final VoxelShape SHAPE = Block.box(3.0, 0.0, 1.0, 13.0, 10.0, 15.0);
 
     public PinataBlock(Properties settings) {
@@ -104,6 +112,6 @@ public class PinataBlock extends BaseEntityBlock {
     }
 
     public static void playBreakSound(Level world, BlockPos pos) {
-        world.playSound(null, pos, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 0.8f, 1.2f);
+        world.playSound(null, pos, BURST, SoundSource.BLOCKS, 1.0f, 1.0f);
     }
 }
