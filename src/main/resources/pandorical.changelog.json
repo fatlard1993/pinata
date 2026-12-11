@@ -4,6 +4,9 @@
 		"There is no recipe: an operator hangs one up, or a village that thinks well of you throws the party itself."
 	],
 	"versions": {
+		"1.0.13": [
+			"A pinata bursts with tearing paper and spilling sweets, for a Pandorical player, in place of an explosion."
+		],
 		"1.0.12": [
 			"Runs on Minecraft 26.4, and builds against Fabric API 0.169.2 and Loader 0.20.1, the suite's pin."
 		],
