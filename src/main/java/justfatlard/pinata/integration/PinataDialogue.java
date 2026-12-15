@@ -72,7 +72,7 @@ public final class PinataDialogue {
 		PinataParty.beginParty(world, spot);
 
 		return DialogueRegistry.Reply.of("Wait there. *goes inside, comes back with a sheep made of paper* "
-			+ "Outside, where there is room. Give it a moment - they will have heard already, "
+			+ "Outside, where there is room. Give it a moment. They will have heard already, "
 			+ "and they will not need telling twice.")
 			.walkAway("*follow them out*");
 	}
