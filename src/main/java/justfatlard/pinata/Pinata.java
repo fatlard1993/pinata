@@ -70,6 +70,7 @@ public class Pinata implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        justfatlard.pandorical.api.PandoricalApi.commandHelp().describe("/pinata", "For operators: place a pinata, set up how you like it");
         // The crowd is re-gathered on a tick because villagers are brain-driven:
         // a schedule behaviour will talk a child out of standing anywhere unless
         // something keeps saying otherwise. It stops on its own when the pinata
