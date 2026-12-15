@@ -1,6 +1,6 @@
 # Pinata
 
-A server-side Fabric mod that adds a configurable Pinata block (visually a rainbow jeb_ sheep) that spills configured loot when hit enough times.
+A rainbow jeb_ sheep hung up for a party: hit it enough times and it bursts, spilling sweets across the grass.
 
 ## Parties
 
@@ -10,9 +10,21 @@ Otherwise, with [village-quests](https://github.com/fatlard1993/village-quests) 
 
 It goes up outside, and every child in the village walks over and stands around it until somebody breaks it or the light starts to go. They head home before dusk, because a child who leaves at dusk is a child walking home in the dark. A hand-placed pinata, or one spawned without `contents=`, carries a modest default of sweets (six cookies, four sweet berries, three glow berries and an emerald), because a pinata that breaks open onto an empty floor is a sad thing.
 
-## Features
+## Hitting It
 
-- **Pinata Block**: Place it and hit it; after a configurable number of hits it breaks and sprays its contents outward as item entities
+- Hit it; after enough hits (five, unless whoever hung it set otherwise) it breaks and sprays its contents outward as items
+- Hit/break feedback via particles and sounds, including distinct cooldown feedback for indestructible pinatas; while one recovers its sheep stands sheared, and the wool grows back when it is ready
+- With [block-tip](https://github.com/fatlard1993/block-tip), the card names the pinata rather than the sheep inside it, and says whether an indestructible one is ready to smash or recovering
+
+## For server owners
+
+### Pandorical
+
+Pinata goes on the server only, and **Pandorical is required there and on every player's client**: the pinata is a new block, and a client without Pandorical has no entry for it. The rainbow sheep is a vanilla sheep named `jeb_`, so it needs nothing.
+
+### For operators
+
+- **Pinata Block**: Place it and hit it; after a configurable number of hits it breaks and sprays its contents outward as items
 - **Configurable per-pinata**, via the `/pinata` command:
   - Number of hits required to break (`hits=`, default 5, 1 to 1000)
   - Item spread distance (`spread=`, default 0.5, 0 to 10)
@@ -21,17 +33,11 @@ It goes up outside, and every child in the village walks over and stands around 
 - **`/pinata spawn [pos] <config>`**: places a fully configured pinata at the given position (or against the block you're looking at, within 5 blocks), e.g. `hits=5 spread=2.0 indestructible cooldown=60 randomize contents=minecraft:diamond 5, minecraft:gold_ingot 3 | minecraft:emerald 10`
 - **`/pinata info <pos>`**: inspects an existing pinata's configuration and remaining state
 - Both commands are op-only
-- Hit/break feedback via particles and sounds, including distinct cooldown feedback for indestructible pinatas; while one recovers its sheep stands sheared, and the wool grows back when it is ready
-- With [block-tip](https://github.com/fatlard1993/block-tip), the card names the pinata rather than the sheep inside it, and says whether an indestructible one is ready to smash or recovering
 
-## Pandorical
-
-Pinata goes on the server only, and **Pandorical is required there and on every player's client**: the pinata is a new block, and a client without Pandorical has no entry for it. The rainbow sheep is a vanilla sheep named `jeb_`, so it needs nothing.
-
-## Development
+### Development
 
 Installing is in [DEVELOPMENT.md](DEVELOPMENT.md).
 
-## License
+### License
 
 MIT, see [LICENSE](LICENSE).
