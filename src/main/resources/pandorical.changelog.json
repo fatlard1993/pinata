@@ -9,7 +9,7 @@
 			"A pinata bursts with tearing paper and spilling sweets, for a Pandorical player, in place of an explosion."
 		],
 		"1.0.12": [
-			"Runs on Minecraft 26.4, and builds against Fabric API 0.169.2 and Loader 0.20.1, the suite's pin."
+			"Runs on Minecraft 26.4."
 		],
 		"1.0.11": [
 			"The pinata is in the Functional Blocks tab after the decorated pot, where before it was in no creative tab at all."
@@ -17,22 +17,12 @@
 		"1.0.10": [
 			"The demo's guide is Fiesta as a llama, where npcd is installed."
 		],
-		"1.0.9": [
-			"Builds against Fabric API 0.168.0 and Loader 0.20.1, the suite's pin."
-		],
-		"1.0.8": [
-			"Logs through the mod's SLF4J logger, as the rest of the suite does, rather than printing to stdout.",
-			"Describes itself in one short line of what it adds."
-		],
 		"1.0.7": [
 			"A piñata whose chunk reloads waits for its own sheep instead of spawning a new one and throwing the old one out.",
 			"Parties and tracked piñata sheep are forgotten when the server stops, so they do not follow you into the next world."
 		],
 		"1.0.6": [
 			"A demo to play in PvP Dimensions' onboarding."
-		],
-		"1.0.5": [
-			"Drop changelog notes for changes nothing in the game shows."
 		],
 		"1.0.2": [
 			"A pinata counts as solid, so flowing water stands against it instead of washing it away."
