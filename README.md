@@ -6,7 +6,7 @@ A rainbow jeb_ sheep hung up for a party: hit it enough times and it bursts, spi
 
 There is no recipe. An operator can place a fully configured pinata with `/pinata spawn`, which is the way to make one worth queueing up for.
 
-Otherwise, with [village-quests](https://github.com/fatlard1993/village-quests) installed, a village that thinks well of you (45 reputation) will occasionally offer to put one up. Nothing is charged. Reputation there buys belonging rather than goods, and a village throwing a party for its children is belonging in its plainest form.
+Otherwise, with [village-quests](https://github.com/fatlard1993/village-quests) installed, a village that thinks well of you will occasionally offer to put one up. Nothing is charged. Reputation there buys belonging rather than goods, and a village throwing a party for its children is belonging in its plainest form.
 
 It goes up outside, and every child in the village walks over and stands around it until somebody breaks it or the light starts to go. They head home before dusk, because a child who leaves at dusk is a child walking home in the dark. A hand-placed pinata, or one spawned without `contents=`, carries a modest default of sweets (six cookies, four sweet berries, three glow berries and an emerald), because a pinata that breaks open onto an empty floor is a sad thing.
 
@@ -17,6 +17,10 @@ It goes up outside, and every child in the village walks over and stands around 
 - With [block-tip](https://github.com/fatlard1993/block-tip), the card names the pinata rather than the sheep inside it, and says whether an indestructible one is ready to smash or recovering
 
 ## For server owners
+
+### Village Quests standing
+
+A village offers to put one up from 45 standing with you, high in what Village Quests calls Trusted.
 
 ### Pandorical
 
