@@ -94,6 +94,9 @@ public class PinataCommand {
             boolean indestructible = false;
             boolean randomize = false;
             List<List<PinataBlockEntity.ContentEntry>> contentSets = new ArrayList<>();
+            // Everything not understood, so a mistyped word places nothing rather than a pinata
+            // that is quietly not what was asked for.
+            List<String> unclear = new ArrayList<>();
 
             String settingsPart;
             String contentsPart = null;
@@ -113,29 +116,37 @@ public class PinataCommand {
                 } else if (token.equals("randomize")) {
                     randomize = true;
                 } else if (token.startsWith("hits=")) {
-                    hits = parseIntSetting(token, 5, 1, 1000);
+                    hits = parseIntSetting(token, 5, 1, 1000, unclear);
                 } else if (token.startsWith("spread=")) {
-                    spread = parseDoubleSetting(token, 0.5, 0.0, 10.0);
+                    spread = parseDoubleSetting(token, 0.5, 0.0, 10.0, unclear);
                 } else if (token.startsWith("cooldown=")) {
-                    cooldown = parseIntSetting(token, 0, 0, 72000);
+                    cooldown = parseIntSetting(token, 0, 0, 72000, unclear);
+                } else {
+                    unclear.add(token);
                 }
             }
 
             if (contentsPart != null && !contentsPart.isEmpty()) {
                 String[] sets = contentsPart.split("\\|");
                 for (String set : sets) {
-                    List<PinataBlockEntity.ContentEntry> entries = parseContentEntries(set.trim());
+                    List<PinataBlockEntity.ContentEntry> entries = parseContentEntries(set.trim(), unclear);
                     if (!entries.isEmpty()) {
                         contentSets.add(entries);
                     }
                 }
             }
 
+            if (!unclear.isEmpty()) {
+                context.getSource().sendFailure(Component.literal("No pinata was placed, as these were not understood: "
+                    + String.join(", ", unclear)));
+                return 0;
+            }
+
             world.setBlock(pos, Pinata.PINATA_BLOCK.defaultBlockState(), 3);
 
             BlockEntity be = world.getBlockEntity(pos);
             if (!(be instanceof PinataBlockEntity pinata)) {
-                context.getSource().sendFailure(Component.literal("Failed to create pinata block entity."));
+                context.getSource().sendFailure(Component.literal("The pinata could not be placed there."));
                 return 0;
             }
 
@@ -150,7 +161,7 @@ public class PinataCommand {
 
             StringBuilder sb = new StringBuilder("Spawned pinata at ");
             sb.append(pos.getX()).append(" ").append(pos.getY()).append(" ").append(pos.getZ());
-            sb.append(" — hits=").append(hits);
+            sb.append(": hits=").append(hits);
             if (indestructible) sb.append(" indestructible");
             if (randomize) sb.append(" randomize");
             if (spread != 0.5) sb.append(" spread=").append(spread);
@@ -210,25 +221,27 @@ public class PinataCommand {
         }
     }
 
-    private static int parseIntSetting(String token, int defaultVal, int min, int max) {
+    private static int parseIntSetting(String token, int defaultVal, int min, int max, List<String> unclear) {
         try {
             int val = Integer.parseInt(token.substring(token.indexOf('=') + 1));
             return Math.max(min, Math.min(max, val));
         } catch (NumberFormatException e) {
+            unclear.add(token);
             return defaultVal;
         }
     }
 
-    private static double parseDoubleSetting(String token, double defaultVal, double min, double max) {
+    private static double parseDoubleSetting(String token, double defaultVal, double min, double max, List<String> unclear) {
         try {
             double val = Double.parseDouble(token.substring(token.indexOf('=') + 1));
             return Math.max(min, Math.min(max, val));
         } catch (NumberFormatException e) {
+            unclear.add(token);
             return defaultVal;
         }
     }
 
-    private static List<PinataBlockEntity.ContentEntry> parseContentEntries(String input) {
+    private static List<PinataBlockEntity.ContentEntry> parseContentEntries(String input, List<String> unclear) {
         List<PinataBlockEntity.ContentEntry> entries = new ArrayList<>();
         String[] parts = input.split(",");
 
@@ -245,14 +258,17 @@ public class PinataCommand {
                 try {
                     count = Integer.parseInt(tokens[1]);
                 } catch (NumberFormatException e) {
-                    // Default to 1
+                    unclear.add(trimmed);
+                    continue;
                 }
             }
 
-            Identifier itemId = Identifier.parse(itemIdStr);
-            if (BuiltInRegistries.ITEM.containsKey(itemId)) {
-                entries.add(new PinataBlockEntity.ContentEntry(itemId, Math.max(1, Math.min(64, count))));
+            Identifier itemId = Identifier.tryParse(itemIdStr);
+            if (itemId == null || !BuiltInRegistries.ITEM.containsKey(itemId)) {
+                unclear.add(itemIdStr);
+                continue;
             }
+            entries.add(new PinataBlockEntity.ContentEntry(itemId, Math.max(1, Math.min(64, count))));
         }
 
         return entries;
