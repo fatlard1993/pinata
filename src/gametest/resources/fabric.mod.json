@@ -10,7 +10,8 @@
 		"fabric-client-gametest": [
 			"justfatlard.pinata.gametest.SmokeTest",
 			"justfatlard.pinata.gametest.SpawnUnderstood",
-			"justfatlard.pinata.gametest.CreativeTabPlacing"
+			"justfatlard.pinata.gametest.CreativeTabPlacing",
+			"justfatlard.pinata.gametest.Showcase"
 		]
 	},
 	"depends": {

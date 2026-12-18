@@ -4,6 +4,8 @@
 
 A rainbow jeb_ sheep hung up for a party: hit it enough times and it bursts, spilling sweets across the grass.
 
+![Village children gathered round a pinata sheep on the grass, cookies, berries and an emerald already scattered at its feet](screenshots/party.jpg)
+
 ## Parties
 
 There is no recipe. An operator can place a fully configured pinata with `/pinata spawn`, which is the way to make one worth queueing up for.
