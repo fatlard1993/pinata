@@ -1,5 +1,7 @@
 # Pinata
 
+<a href="https://fatlard1993.github.io/ender-index/mod/github/fatlard1993/pinata"><img src="https://fatlard1993.github.io/ender-index/badge.svg" alt="Listed on ender index" height="20"></a>
+
 A rainbow jeb_ sheep hung up for a party: hit it enough times and it bursts, spilling sweets across the grass.
 
 ## Parties
