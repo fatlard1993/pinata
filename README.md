@@ -34,6 +34,8 @@ The config is set per pinata:
 - One or more **content sets** (`contents=`, last on the line): comma-separated `item count` entries (count 1 to 64, default 1), with `|` between sets. A word or item it does not know places nothing, and says which
 - **Indestructible mode** (`indestructible`): the pinata doesn't break permanently; instead it resets after a cooldown (`cooldown=`, in ticks, default 0, up to 72000), optionally advancing to the next content set each time (in order, or randomized with `randomize`)
 
+For a worked example, [A town's own pinata](docs/town-pinata.md) moves one round town every hour, with fireworks that burst and a miniature inside.
+
 ## For server owners
 
 ### Village Quests standing
