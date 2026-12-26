@@ -5,6 +5,10 @@
 	],
 	"group": "Together",
 	"versions": {
+		"1.0.18": [
+			"A villager's party pinata hangs where you can walk to it, never on a roof or behind a wall.",
+			"A villager only offers a party while there's still time for the children to come, and says so plainly."
+		],
 		"1.0.13": [
 			"A pinata bursts with tearing paper and spilling sweets, for a Pandorical player, in place of an explosion."
 		],
