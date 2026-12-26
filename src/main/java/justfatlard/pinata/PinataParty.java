@@ -1,7 +1,11 @@
 package justfatlard.pinata;
 
+import java.util.ArrayDeque;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.entity.ai.behavior.BlockPosTracker;
@@ -9,8 +13,12 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.schedule.Activity;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.FenceGateBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * When a pinata goes up, the children come.
@@ -55,23 +63,73 @@ public final class PinataParty {
 	 */
 	private static final long HOME_TIME = 11000L;
 
-	/** Somewhere outside to hang it: clear ground with room to swing. */
-	public static BlockPos findPartySpot(ServerLevel world, BlockPos near) {
-		for (int attempt = 0; attempt < 32; attempt++) {
-			int dx = world.getRandom().nextInt(17) - 8;
-			int dz = world.getRandom().nextInt(17) - 8;
-			int x = near.getX() + dx;
-			int z = near.getZ() + dz;
-			int y = world.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+	/** How far from the villager it may hang. */
+	private static final int SPOT_RADIUS = 8;
 
-			BlockPos spot = new BlockPos(x, y, z);
-			if (!world.getBlockState(spot).canBeReplaced()) continue;
-			if (!world.getBlockState(spot.below()).isSolidRender()) continue;
-			if (!world.getBlockState(spot.above()).isAir()) continue;
+	/**
+	 * Somewhere outside to hang it: clear ground with room to swing, that {@code guest} can walk to
+	 * and back from. Null when there is none.
+	 */
+	public static BlockPos findPartySpot(ServerLevel world, BlockPos near, BlockPos guest) {
+		List<BlockPos> spots = walkableFrom(world, near, guest).stream()
+			.filter(spot -> !spot.closerThan(guest, 2) && hasRoomToSwing(world, spot))
+			.toList();
+		return spots.isEmpty() ? null : spots.get(world.getRandom().nextInt(spots.size()));
+	}
 
-			return spot;
+	private static boolean hasRoomToSwing(ServerLevel world, BlockPos spot) {
+		if (world.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spot.getX(), spot.getZ()) > spot.getY()) return false;
+		if (!world.getBlockState(spot).canBeReplaced()) return false;
+		if (!world.getBlockState(spot.below()).isSolidRender()) return false;
+		if (!world.getBlockState(spot.above()).isAir()) return false;
+		return Direction.Plane.HORIZONTAL.stream().allMatch(side -> top(world, spot.relative(side)) <= STEP);
+	}
+
+	/** Every place within reach of {@code near} that joins to {@code guest} by steps of one block, up or down. */
+	private static Set<BlockPos> walkableFrom(ServerLevel world, BlockPos near, BlockPos guest) {
+		Set<BlockPos> seen = new LinkedHashSet<>();
+		ArrayDeque<BlockPos> next = new ArrayDeque<>();
+		for (BlockPos start : List.of(guest, guest.above(), guest.below())) {
+			if (canStand(world, start)) {
+				seen.add(start);
+				next.add(start);
+				break;
+			}
 		}
-		return null;
+
+		while (!next.isEmpty()) {
+			BlockPos from = next.remove();
+			for (Direction side : Direction.Plane.HORIZONTAL) {
+				for (int dy = -1; dy <= 1; dy++) {
+					BlockPos to = from.relative(side).above(dy);
+					if (Math.abs(to.getX() - near.getX()) > SPOT_RADIUS || Math.abs(to.getY() - near.getY()) > SPOT_RADIUS
+						|| Math.abs(to.getZ() - near.getZ()) > SPOT_RADIUS) continue;
+					if (seen.contains(to) || !canStand(world, to)) continue;
+					// A step needs headroom over the lower of the two.
+					if (dy != 0 && top(world, (dy > 0 ? from : to).above(2)) > 0) continue;
+					seen.add(to);
+					next.add(to);
+				}
+			}
+		}
+		return seen;
+	}
+
+	/** Low enough to walk onto without a jump: a carpet, a slab, a little snow. */
+	private static final double STEP = 0.5;
+
+	private static boolean canStand(ServerLevel world, BlockPos feet) {
+		if (!world.getFluidState(feet).isEmpty() || top(world, feet) > STEP || top(world, feet.above()) > 0) return false;
+		double floor = top(world, feet.below());
+		return top(world, feet) > 0 || (floor > STEP && floor <= 1);
+	}
+
+	/** How high a block stands in the way, 0 for none. Doors and gates a hand can open are no obstacle. */
+	private static double top(ServerLevel world, BlockPos pos) {
+		BlockState state = world.getBlockState(pos);
+		if (state.getBlock() instanceof FenceGateBlock || DoorBlock.isWoodenDoor(state)) return 0;
+		VoxelShape shape = state.getCollisionShape(world, pos);
+		return shape.isEmpty() ? 0 : shape.max(Direction.Axis.Y);
 	}
 
 	/**

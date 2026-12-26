@@ -62,7 +62,7 @@ public final class PinataDialogue {
 			return DialogueRegistry.Reply.of("...Not just now.").walkAway("Alright.");
 		}
 
-		net.minecraft.core.BlockPos spot = PinataParty.findPartySpot(world, villager.blockPosition());
+		net.minecraft.core.BlockPos spot = PinataParty.findPartySpot(world, villager.blockPosition(), player.blockPosition());
 		if (spot == null) {
 			return DialogueRegistry.Reply.of("There is nowhere to hang it. Clear a bit of ground and ask me again.")
 				.walkAway("*look for a clearing*");
