@@ -40,6 +40,7 @@ public final class PinataDialogue {
 		// likes an occasion.
 		DialogueRegistry.registerUniversalDialogue((villager, player, reputation) -> {
 			if (villager.level().getRandom().nextFloat() > CHANCE) return List.of();
+			if (!PinataParty.stillTime(villager.level())) return List.of();
 
 			return List.of(new DialogueRegistry.DialogueOption(
 				OPTION_ID,
@@ -50,31 +51,28 @@ public final class PinataDialogue {
 		// An idle question should not start a village-wide party by itself. The
 		// villager makes the offer; the party begins on the word that means yes.
 		DialogueRegistry.registerRichDialogueHandler(OPTION_ID, (villager, player, optionId) ->
-			DialogueRegistry.Reply.of("Funny you should ask. It has been a while since the children had an occasion. "
-					+ "Say the word and I will fetch the paper sheep.")
-				.option("Say the word.", PinataDialogue::throwParty)
-				.walkAway("Another day, maybe."));
+			DialogueRegistry.Reply.of("We could have a party for the children! I've got a pinata that looks like a sheep. Shall I hang it up?")
+				.option("Yes, let's have a party!", PinataDialogue::throwParty)
+				.walkAway("Not today, thank you."));
 	}
 
 	private static DialogueRegistry.Reply throwParty(net.minecraft.world.entity.npc.villager.Villager villager,
 			ServerPlayer player, String optionId) {
 		if (!(player.level() instanceof net.minecraft.server.level.ServerLevel world)) {
-			return DialogueRegistry.Reply.of("...Not just now.").walkAway("Alright.");
+			return DialogueRegistry.Reply.of("Not just now, sorry.").walkAway("All right.");
 		}
 
 		net.minecraft.core.BlockPos spot = PinataParty.findPartySpot(world, villager.blockPosition(), player.blockPosition());
 		if (spot == null) {
-			return DialogueRegistry.Reply.of("There is nowhere to hang it. Clear a bit of ground and ask me again.")
-				.walkAway("*look for a clearing*");
+			return DialogueRegistry.Reply.of("There's no room to hang it here! We need some open ground outside. Ask me again when there's space.")
+				.walkAway("I'll find some space.");
 		}
 
 		world.setBlockAndUpdate(spot, Pinata.PINATA_BLOCK.defaultBlockState());
 		PinataParty.beginParty(world, spot);
 
-		return DialogueRegistry.Reply.of("Wait there. *goes inside, comes back with a sheep made of paper* "
-			+ "Outside, where there is room. Give it a moment. They will have heard already, "
-			+ "and they will not need telling twice.")
-			.walkAway("*follow them out*");
+		return DialogueRegistry.Reply.of("I've hung it up outside, just over there! The children are on their way. Hit it with a stick until it breaks, and sweets will fall out!")
+			.walkAway("Let's go!");
 	}
 
 }

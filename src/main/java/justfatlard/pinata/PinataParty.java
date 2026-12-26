@@ -7,6 +7,7 @@ import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.entity.ai.behavior.BlockPosTracker;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
@@ -62,6 +63,14 @@ public final class PinataParty {
 	 * seconds and they take themselves home.
 	 */
 	private static final long HOME_TIME = 11000L;
+
+	/** A party takes this long to be worth starting: guests have to walk there first. */
+	private static final long A_PARTY = 1500L;
+
+	/** Whether a party begun now would have anybody at it. */
+	public static boolean stillTime(Level world) {
+		return world.getOverworldClockTime() % 24000L < HOME_TIME - A_PARTY;
+	}
 
 	/** How far from the villager it may hang. */
 	private static final int SPOT_RADIUS = 8;
