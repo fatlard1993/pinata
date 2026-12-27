@@ -29,8 +29,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * also the only thing in this suite where the village reacts to something the
  * player did purely because it is fun, which seems worth having.
  *
- * <p>Children only. Adults have jobs, and a farmer abandoning a field to watch
- * somebody hit a sheep-shaped box would read as a bug rather than a party.
+ * <p>The children, and the one who offered, who shows the way and stops a while. The other adults
+ * have jobs, and a farmer abandoning a field to watch somebody hit a sheep-shaped box would read as
+ * a bug rather than a party.
  *
  * <p>The walk is driven the way poopsmith drives its villagers: WALK_TARGET
  * written with an expiry, re-asserted on a tick, because villagers are
@@ -45,6 +46,10 @@ public final class PinataParty {
 	/** Slow. They are going to a party, not fleeing one. */
 	private static final float WALK_SPEED = 0.5F;
 	private static final int CLOSE_ENOUGH = 3;
+	/** Ahead of the children, and about as fast as somebody being shown the way walks. */
+	private static final float LEAD_SPEED = 0.6F;
+	/** How long the one who offered stays before going back to work. */
+	private static final int HOST_STAYS = 2400;
 
 	/** Re-asserted faster than it expires, so one missed tick does not end the party. */
 	private static final int MEMORY_TTL_TICKS = 100;
@@ -154,13 +159,7 @@ public final class PinataParty {
 			EntityTypeTest.forClass(Villager.class), around, Villager::isBaby);
 
 		for (Villager child : children) {
-			// Being frightened outranks being invited.
-			if (child.getBrain().isActive(Activity.PANIC)) continue;
-
-			child.getBrain().setMemoryWithExpiry(MemoryModuleType.WALK_TARGET,
-				new WalkTarget(pinata, WALK_SPEED, CLOSE_ENOUGH), MEMORY_TTL_TICKS);
-			child.getBrain().setMemoryWithExpiry(MemoryModuleType.LOOK_TARGET,
-				new BlockPosTracker(pinata), MEMORY_TTL_TICKS);
+			comeTo(child, pinata, WALK_SPEED);
 		}
 	}
 
@@ -170,11 +169,30 @@ public final class PinataParty {
 
 	/** Pinatas somebody bought a party for, and the crowd that owes them attendance. */
 	private static final java.util.Map<net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level>,
-		java.util.Set<Long>> PARTIES = new java.util.concurrent.ConcurrentHashMap<>();
+		java.util.Map<Long, Host>> PARTIES = new java.util.concurrent.ConcurrentHashMap<>();
 
-	public static void beginParty(ServerLevel world, BlockPos pinata) {
-		PARTIES.computeIfAbsent(world.dimension(), key -> java.util.concurrent.ConcurrentHashMap.newKeySet())
-			.add(pinata.asLong());
+	/** Whoever offered the party, and when they go back to what they were doing. */
+	private record Host(java.util.UUID villager, long until) {}
+
+	/** Whether {@code host} can get there on foot: one shut in at a trading post cannot show anybody the way. */
+	public static boolean canShowTheWay(Villager host, BlockPos pinata) {
+		var path = host.getNavigation().createPath(pinata, CLOSE_ENOUGH);
+		return path != null && path.canReach();
+	}
+
+	/** Hangs it at {@code pinata}, full, and has {@code host} walk there and the children come. */
+	public static void beginParty(ServerLevel world, BlockPos pinata, Villager host) {
+		world.setBlockAndUpdate(pinata, Pinata.PINATA_BLOCK.defaultBlockState());
+		PARTIES.computeIfAbsent(world.dimension(), key -> new java.util.concurrent.ConcurrentHashMap<>())
+			.put(pinata.asLong(), new Host(host.getUUID(), world.getGameTime() + HOST_STAYS));
+		comeTo(host, pinata, LEAD_SPEED);
+	}
+
+	private static void comeTo(Villager guest, BlockPos pinata, float speed) {
+		// Being frightened outranks being invited.
+		if (guest.getBrain().isActive(Activity.PANIC)) return;
+		guest.getBrain().setMemoryWithExpiry(MemoryModuleType.WALK_TARGET, new WalkTarget(pinata, speed, CLOSE_ENOUGH), MEMORY_TTL_TICKS);
+		guest.getBrain().setMemoryWithExpiry(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(pinata), MEMORY_TTL_TICKS);
 	}
 
 	public static void forgetAll() {
@@ -189,7 +207,7 @@ public final class PinataParty {
 	 * building a house on it all end the same way.
 	 */
 	public static void tickParties(ServerLevel world) {
-		java.util.Set<Long> here = PARTIES.get(world.dimension());
+		java.util.Map<Long, Host> here = PARTIES.get(world.dimension());
 		if (here == null || here.isEmpty()) return;
 
 		// A party is an afternoon. It does not reconvene at dawn either: an
@@ -200,13 +218,15 @@ public final class PinataParty {
 			return;
 		}
 
-		here.removeIf(packed -> {
-			BlockPos pos = BlockPos.of(packed);
+		here.entrySet().removeIf(party -> {
+			BlockPos pos = BlockPos.of(party.getKey());
 			if (!world.isLoaded(pos)) return false;
 
 			if (!world.getBlockState(pos).is(Pinata.PINATA_BLOCK)) return true;
 
 			gather(world, pos);
+			Host host = party.getValue();
+			if (world.getGameTime() < host.until() && world.getEntity(host.villager()) instanceof Villager offered) comeTo(offered, pos, LEAD_SPEED);
 			return false;
 		});
 	}

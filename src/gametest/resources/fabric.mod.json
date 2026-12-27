@@ -11,6 +11,7 @@
 			"justfatlard.pinata.gametest.SmokeTest",
 			"justfatlard.pinata.gametest.SpawnUnderstood",
 			"justfatlard.pinata.gametest.PartyWithinReach",
+			"justfatlard.pinata.gametest.PartiesAreAnOccasion",
 			"justfatlard.pinata.gametest.CreativeTabPlacing",
 			"justfatlard.pinata.gametest.Showcase"
 		]

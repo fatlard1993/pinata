@@ -10,9 +10,9 @@ A rainbow jeb_ sheep hung up for a party: hit it enough times and it bursts, spi
 
 There is no recipe. An operator can place a fully configured pinata with `/pinata spawn`, which is the way to make one worth queueing up for.
 
-Otherwise, with [Village Quests](https://github.com/fatlard1993/village-quests) installed, a village that thinks well of you will occasionally offer to put one up. Nothing is charged. Reputation there buys belonging rather than goods, and a village throwing a party for its children is belonging in its plainest form.
+Otherwise, with [Village Quests](https://github.com/fatlard1993/village-quests) installed, a village that thinks well of you will now and then offer to put one up: about one villager in twenty is in the mood on any day, and once it has come up the village leaves it at least a week, or three after a party. Nothing is charged. Reputation there buys belonging rather than goods, and a village throwing a party for its children is belonging in its plainest form.
 
-It goes up outside, and every child in the village walks over and stands around it until somebody breaks it or the light starts to go. They head home before dusk, because a child who leaves at dusk is a child walking home in the dark. A hand-placed pinata, or one spawned without `contents=`, carries a modest default of sweets (six cookies, four sweet berries, three glow berries and an emerald), because a pinata that breaks open onto an empty floor is a sad thing.
+It goes up outside, and whoever offered leads you to it. Every child in the village walks over and stands around it until somebody breaks it or the light starts to go. They head home before dusk, because a child who leaves at dusk is a child walking home in the dark. A hand-placed pinata, or one spawned without `contents=`, carries the same treats a party's does, different every time: sweets, a pudding or two, a toy and fireworks, with ice creams and pies among them where [Let's Cook](https://github.com/fatlard1993/lets-cook) is installed, because a pinata that breaks open onto an empty floor is a sad thing.
 
 ## Hitting it
 
