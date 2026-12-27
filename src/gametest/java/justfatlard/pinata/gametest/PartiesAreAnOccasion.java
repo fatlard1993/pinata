@@ -1,5 +1,6 @@
 package justfatlard.pinata.gametest;
 
+import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
@@ -24,7 +25,8 @@ import net.minecraft.world.level.block.Blocks;
 
 /**
  * A party is offered by few villagers, the same ones all day, and not again in a village that was
- * asked or had one lately; whoever offers it walks to it; and no two pinatas hold the same.
+ * asked or had one lately, nor once the holidays are over; whoever offers it walks to it; and no
+ * two pinatas hold the same.
  */
 public final class PartiesAreAnOccasion implements FabricClientGameTest {
 	private static final int VILLAGERS = 1000;
@@ -76,18 +78,20 @@ public final class PartiesAreAnOccasion implements FabricClientGameTest {
 		BlockPos asked = new BlockPos(10000, 64, 0), partied = new BlockPos(20000, 64, 0), left = new BlockPos(30000, 64, 0);
 		Random random = new Random(3);
 		List<UUID> villagers = Stream.generate(() -> new UUID(random.nextLong(), random.nextLong())).limit(VILLAGERS).toList();
-		List<UUID> willing = villagers.stream().filter(villager -> offers.mayOffer(world, villager, left)).toList();
+		List<UUID> willing = villagers.stream().filter(villager -> offers.mayOffer(world, villager, left, PartyOffers.LAST_DAY)).toList();
 		check(willing.size() >= 20 && willing.size() <= 90, willing.size() + " of " + VILLAGERS + " villagers offer a party at once");
 		for (int again = 0; again < 50; again++) {
-			check(villagers.stream().filter(villager -> offers.mayOffer(world, villager, left)).toList().equals(willing), "asked again the same day, other villagers offer a party");
+			check(villagers.stream().filter(villager -> offers.mayOffer(world, villager, left, PartyOffers.LAST_DAY)).toList().equals(willing), "asked again the same day, other villagers offer a party");
 		}
 		offers.asked(world, asked);
 		offers.partied(world, partied);
-		check(willing.stream().noneMatch(villager -> offers.mayOffer(world, villager, asked.offset(60, 0, 60))), "a village that was just asked offers a party again");
-		check(willing.stream().noneMatch(villager -> offers.mayOffer(world, villager, partied.offset(60, 0, 60))), "a village that just had a party offers another");
+		check(willing.stream().noneMatch(villager -> offers.mayOffer(world, villager, asked.offset(60, 0, 60), PartyOffers.LAST_DAY)), "a village that was just asked offers a party again");
+		check(willing.stream().noneMatch(villager -> offers.mayOffer(world, villager, partied.offset(60, 0, 60), PartyOffers.LAST_DAY)), "a village that just had a party offers another");
 		offers.nowhereYet(world, asked);
-		check(willing.stream().allMatch(villager -> offers.mayOffer(world, villager, asked)), "a village with nowhere to hang one cannot be asked again");
-		check(willing.stream().allMatch(villager -> offers.mayOffer(world, villager, left)), "a village far from the party stopped offering one");
+		check(willing.stream().allMatch(villager -> offers.mayOffer(world, villager, asked, PartyOffers.LAST_DAY)), "a village with nowhere to hang one cannot be asked again");
+		check(willing.stream().allMatch(villager -> offers.mayOffer(world, villager, left, PartyOffers.LAST_DAY)), "a village far from the party stopped offering one");
+		check(willing.stream().noneMatch(villager -> offers.mayOffer(world, villager, left, LocalDate.of(2027, 1, 2))), "a party is offered on 2 January");
+		check(willing.stream().anyMatch(villager -> offers.mayOffer(world, villager, left)) == !LocalDate.now().isAfter(PartyOffers.LAST_DAY), "a villager asked today does not go by today's date");
 	}
 
 	private static void treats() {

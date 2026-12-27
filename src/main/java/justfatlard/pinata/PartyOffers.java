@@ -2,6 +2,7 @@ package justfatlard.pinata;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -23,6 +24,9 @@ import net.minecraft.world.level.saveddata.SavedDataType;
  * <p>Counted in time played rather than by the sun, which every night slept through hurries along.
  */
 public final class PartyOffers extends SavedData {
+	/** The parties are for these holidays: nobody offers one once this day is over where the server runs. */
+	public static final LocalDate LAST_DAY = LocalDate.of(2027, 1, 1);
+
 	private static final long DAY = 24000;
 	private static final long AFTER_A_PARTY = 20 * DAY, AFTER_ASKING = 7 * DAY;
 	/** Villagers in a hundred who would throw one on any one day. */
@@ -58,6 +62,11 @@ public final class PartyOffers extends SavedData {
 
 	/** Whether this villager would offer a party now: the same answer all day, however often it is asked. */
 	public boolean mayOffer(ServerLevel level, UUID villager, BlockPos at) {
+		return mayOffer(level, villager, at, LocalDate.now());
+	}
+
+	public boolean mayOffer(ServerLevel level, UUID villager, BlockPos at, LocalDate today) {
+		if (today.isAfter(LAST_DAY)) return false;
 		long now = level.getGameTime();
 		if (quiet.removeIf(village -> village.until() <= now)) setDirty();
 		if (!inTheMood(villager, now / DAY)) return false;
