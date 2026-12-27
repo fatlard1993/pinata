@@ -5,6 +5,11 @@
 	],
 	"group": "Together",
 	"versions": {
+		"1.0.19": [
+			"A pinata holds something different every time: sweets, puddings, toys and fireworks, with ice cream and pie where Let's Cook is installed.",
+			"A pinata party is an occasion again: few villagers offer one, not for weeks after the last, and whoever offers it leads you there.",
+			"Villagers stop offering pinata parties once 1 January 2027 is over."
+		],
 		"1.0.18": [
 			"A villager's party pinata hangs where you can walk to it, never on a roof or behind a wall.",
 			"A villager only offers a party while there's still time for the children to come, and says so plainly."
