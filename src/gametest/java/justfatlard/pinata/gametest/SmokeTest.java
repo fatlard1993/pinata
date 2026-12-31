@@ -1,10 +1,14 @@
 package justfatlard.pinata.gametest;
 
 import java.util.List;
+import justfatlard.pandorical.gametest.CreativePlacing;
 import justfatlard.pandorical.gametest.Smoke;
+import justfatlard.pinata.Pinata;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Items;
 
 /**
  * This mod loads, its mixins bind, and a world comes up with it installed.
@@ -16,10 +20,14 @@ import net.minecraft.resources.Identifier;
  * worth watching for; at the full level it checks the composed sounds load.
  */
 public final class SmokeTest implements FabricClientGameTest {
+	private static final String MOD_ID = "pinata";
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		Smoke.run(context, "pinata", session -> {
+			CreativePlacing.check(session, MOD_ID)
+				.after(CreativeModeTabs.FUNCTIONAL_BLOCKS, Items.DECORATED_POT, Pinata.PINATA_BLOCK_ITEM)
+				.verify();
 			// At the full level: a pinata bursting is composed on the client from paper, wool and spilling sweets.
 			composed(context, "burst", 2, "the pinata's burst");
 		});
